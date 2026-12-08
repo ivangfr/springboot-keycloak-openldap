@@ -2,8 +2,8 @@
 
 set -e
 
-if [[ -z $(docker ps --filter "name=keycloak" -q) ]]; then
-  echo "[ERROR] You must run (docker compose up -d) before initializing Keycloak"
+if [[ -z $(podman ps --filter "name=keycloak" -q) ]]; then
+  echo "[ERROR] You must run (podman compose up -d) before initializing Keycloak"
   exit 1
 fi
 

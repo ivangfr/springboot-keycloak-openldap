@@ -47,7 +47,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 Open a terminal and inside the `springboot-keycloak-openldap` root folder run:
 ```bash
-docker compose up -d
+podman compose up -d
 ```
 
 ## Import OpenLDAP Users
@@ -120,7 +120,9 @@ Please have a look at this **Medium** article, [**Setting Up OpenLDAP With Keycl
 
 - Start the application by running the following command:
   ```bash
-  ./mvnw clean spring-boot:run --projects simple-service -Dspring-boot.run.jvmArguments="-Dserver.port=9080"
+  ./mvnw clean spring-boot:run \
+    --projects simple-service \
+    -Dspring-boot.run.jvmArguments="-Dserver.port=9080"
   ```
 
 ## Test using curl
@@ -248,8 +250,8 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 
 ### Configuration
 
-- Access http://localhost:8080
-- Click the dropdown button that contains `Keycloak` and select `company-services`.
+- Access http://localhost:8080 with username `admin` and password `admin`.
+- On the left menu, click `Manage realms` and select `company-services`.
 - On the left menu, click `Clients`.
 - Select `simple-service` client.
 - In `Settings` tab:
@@ -259,10 +261,9 @@ You can get an access token for `simple-service` using `client_id` and `client_s
   - Click `service-account-simple-service` link present in the info message.
     > "To manage detail and group mappings, click on the username service-account-simple-service"
   - In `Role mapping` tab:
-    - Click `Assign role` button.
-    - Make sure the `Filter by clients` is selected in the first dropdown button.
-    - In `Search by role name`, type `simple-service` and press `Enter`.
-    - Select `[simple-service] USER` name and click `Assign` button.
+    - Click `Assign role` button; then click `Client roles`.
+    - In `Search`, type `simple-service` and press `Enter`.
+    - Select `USER` name that belongs to `simple-service` client ID and click `Assign` button.
     - Now, `service-account-simple-service` has the role `USER` of the `simple-service` assigned.
 
 ### Test
@@ -318,7 +319,7 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 
 - Run Docker Container:
   ```bash
-  docker run --rm --name simple-service \
+  podman run --rm --name simple-service \
     -p 9080:8080 \
     -e KEYCLOAK_HOST=keycloak \
     --network=springboot-keycloak-openldap_default \
@@ -335,7 +336,7 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 - Run the commands below to get an access token for `bgates` user:
   ```bash
   BGATES_TOKEN=$(
-    docker run -t --rm -e CLIENT_SECRET=$SIMPLE_SERVICE_CLIENT_SECRET --network springboot-keycloak-openldap_default alpine/curl:latest sh -c '
+    podman run -t --rm -e CLIENT_SECRET=$SIMPLE_SERVICE_CLIENT_SECRET --network springboot-keycloak-openldap_default alpine/curl:latest sh -c '
       curl -s -X POST http://keycloak:8080/realms/company-services/protocol/openid-connect/token \
         -H "Content-Type: application/x-www-form-urlencoded" \
         -d "username=bgates" \
@@ -361,9 +362,9 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 ## Shutdown
 
 - To stop the `simple-service` application, go to the terminal where it is running and press `Ctrl+C`.
-- To stop and remove Docker Compose containers, network, and volumes, go to a terminal and, inside the `springboot-keycloak-openldap` root folder, run the following command:
+- To stop and remove Compose containers, network, and volumes, go to a terminal and, inside the `springboot-keycloak-openldap` root folder, run the following command:
   ```bash
-  docker compose down -v
+  podman compose down -v
   ```
 
 ## Running Tests
