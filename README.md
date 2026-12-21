@@ -47,7 +47,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 Open a terminal and inside the `springboot-keycloak-openldap` root folder run:
 ```bash
-podman compose up -d
+docker compose up -d
 ```
 
 ## Import OpenLDAP Users
@@ -319,7 +319,7 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 
 - Run Docker Container:
   ```bash
-  podman run --rm --name simple-service \
+  docker run --rm --name simple-service \
     -p 9080:8080 \
     -e KEYCLOAK_HOST=keycloak \
     --network=springboot-keycloak-openldap_default \
@@ -336,7 +336,7 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 - Run the commands below to get an access token for `bgates` user:
   ```bash
   BGATES_TOKEN=$(
-    podman run -t --rm -e CLIENT_SECRET=$SIMPLE_SERVICE_CLIENT_SECRET --network springboot-keycloak-openldap_default alpine/curl:latest sh -c '
+    docker run -t --rm -e CLIENT_SECRET=$SIMPLE_SERVICE_CLIENT_SECRET --network springboot-keycloak-openldap_default alpine/curl:latest sh -c '
       curl -s -X POST http://keycloak:8080/realms/company-services/protocol/openid-connect/token \
         -H "Content-Type: application/x-www-form-urlencoded" \
         -d "username=bgates" \
@@ -364,7 +364,7 @@ You can get an access token for `simple-service` using `client_id` and `client_s
 - To stop the `simple-service` application, go to the terminal where it is running and press `Ctrl+C`.
 - To stop and remove Compose containers, network, and volumes, go to a terminal and, inside the `springboot-keycloak-openldap` root folder, run the following command:
   ```bash
-  podman compose down -v
+  docker compose down -v
   ```
 
 ## Running Tests
