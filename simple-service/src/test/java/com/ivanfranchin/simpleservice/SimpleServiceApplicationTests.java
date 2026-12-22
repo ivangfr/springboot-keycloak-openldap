@@ -7,5 +7,5 @@ import org.springframework.boot.test.context.SpringBootTest;
 public class SimpleServiceApplicationTests {
 
   @Test
-  public void contextLoads() {}
+  void contextLoads() {}
 }
