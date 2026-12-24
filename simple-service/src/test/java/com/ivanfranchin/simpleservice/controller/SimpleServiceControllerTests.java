@@ -11,45 +11,62 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(SimpleServiceController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JwtAuthenticationTokenConverter.class})
+@TestPropertySource(
+    properties = {
+      "jwt.auth.converter.resource-id=simple-service",
+      "jwt.auth.converter.principal-attribute=preferred_username"
+    })
 class SimpleServiceControllerTests {
 
-  @MockitoBean private JwtDecoder jwtDecoder;
-
-  @MockitoBean private JwtAuthenticationTokenConverter jwtAuthenticationTokenConverter;
+  private static final String API_PUBLIC = "/api/public";
+  private static final String API_PRIVATE = "/api/private";
 
   @Autowired private MockMvc mockMvc;
 
+  @MockitoBean private JwtDecoder jwtDecoder;
+
   @Test
-  void shouldReturnPublicString() throws Exception {
+  void getPublicStringShouldReturnPublicMessage() throws Exception {
     mockMvc
-        .perform(get("/api/public"))
+        .perform(get(API_PUBLIC))
         .andExpect(status().isOk())
         .andExpect(content().string("It is public."));
   }
 
   @Test
-  void shouldReturnPrivateStringWithJwt() throws Exception {
-    mockMvc.perform(get("/api/private").with(jwt())).andExpect(status().isForbidden());
+  void getPrivateStringWithoutAuthenticationShouldReturn401() throws Exception {
+    mockMvc.perform(get(API_PRIVATE)).andExpect(status().isUnauthorized());
   }
 
   @Test
-  void publicEndpointShouldBeAccessibleWithoutAuthentication() throws Exception {
-    mockMvc.perform(get("/api/public")).andExpect(status().isOk());
+  void getPrivateStringWithJwtWithoutUserRoleShouldReturn403() throws Exception {
+    mockMvc.perform(get(API_PRIVATE).with(userJwtWithoutRole())).andExpect(status().isForbidden());
   }
 
   @Test
-  void privateEndpointShouldRequireAuthentication() throws Exception {
-    mockMvc.perform(get("/api/private")).andExpect(status().isUnauthorized());
+  void getPrivateStringWithJwtAndUserRoleShouldReturnPrivateMessage() throws Exception {
+    mockMvc
+        .perform(get(API_PRIVATE).with(userJwtWithUserRole()))
+        .andExpect(status().isOk())
+        .andExpect(content().string("ivan, it is private."));
   }
 
-  @Test
-  void privateEndpointShouldBeAccessibleWithJwt() throws Exception {
-    mockMvc.perform(get("/api/private").with(jwt())).andExpect(status().isForbidden());
+  private static JwtRequestPostProcessor userJwtWithoutRole() {
+    return jwt().jwt(jwt -> jwt.subject("ivan"));
+  }
+
+  private static JwtRequestPostProcessor userJwtWithUserRole() {
+    return jwt()
+        .jwt(jwt -> jwt.subject("ivan"))
+        .authorities(new SimpleGrantedAuthority("ROLE_USER"));
   }
 }
