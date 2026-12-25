@@ -45,6 +45,12 @@ services:
       - 'LDAP_DOMAIN=mycompany.com'
     ports:
       - '389:389'
+    healthcheck:
+      test: ["CMD-SHELL", "ldapsearch -x -H ldap://localhost:389 -b '' -s base"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
 
   phpldapadmin:
     image: 'osixia/phpldapadmin:0.9.0'
@@ -55,4 +61,10 @@ services:
     ports:
       - '6443:443'
     depends_on:
-      - 'openldap'
+      openldap:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c 'echo > /dev/tcp/localhost/443'"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
